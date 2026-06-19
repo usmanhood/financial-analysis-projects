@@ -43,8 +43,21 @@ def run_reconciliation():
     monthly_summary['status'] = np.where(abs(monthly_summary['variance']) <= 0.01, 'MATCHED', 'UNMATCHED')
     
     # 6. Calculate Opening and Closing Balances (Running total of profit)
+# 6. Calculate Balances & Month-over-Month (MoM) Growth
     monthly_summary['opening_balance'] = monthly_summary['actual_profit'].shift(1).fillna(0).cumsum()
     monthly_summary['closing_balance'] = monthly_summary['opening_balance'] + monthly_summary['actual_profit']
+    
+    # Calculate percentage change for Sales and Profit
+    monthly_summary['mom_sales_growth'] = monthly_summary['actual_sales'].pct_change() * 100
+    monthly_summary['mom_profit_growth'] = monthly_summary['actual_profit'].pct_change() * 100
+    
+    # Fill the very first month's empty data with 0
+    monthly_summary['mom_sales_growth'] = monthly_summary['mom_sales_growth'].fillna(0)
+    monthly_summary['mom_profit_growth'] = monthly_summary['mom_profit_growth'].fillna(0)
+    
+    # Round financial columns to 2 decimal places
+    cols_to_round = ['actual_sales', 'actual_profit', 'expected_sales', 'variance', 'opening_balance', 'closing_balance', 'mom_sales_growth', 'mom_profit_growth']
+    monthly_summary[cols_to_round] = monthly_summary[cols_to_round].round(2)
     
     # Round financial columns to 2 decimal places so it looks like real currency
     cols_to_round = ['actual_sales', 'actual_profit', 'expected_sales', 'variance', 'opening_balance', 'closing_balance']

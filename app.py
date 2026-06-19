@@ -25,6 +25,7 @@ if clean_df is None or recon_df is None:
     st.stop()
 
 # 3. Executive Summary Metrics
+# 3. Executive Summary Metrics
 st.header("1. Executive Summary")
 col1, col2, col3 = st.columns(3)
 
@@ -32,15 +33,20 @@ total_sales = recon_df['actual_sales'].sum()
 total_profit = recon_df['actual_profit'].sum()
 unmatched_count = len(recon_df[recon_df['status'] == 'UNMATCHED'])
 
-col1.metric("Total Recorded Revenue", f"${total_sales:,.2f}")
-col2.metric("Total Net Profit", f"${total_profit:,.2f}")
+# Grab the most recent month's data to show current growth trends
+latest_month = recon_df.iloc[-1]
+sales_growth = latest_month['mom_sales_growth']
+profit_growth = latest_month['mom_profit_growth']
+
+# The third parameter automatically adds a green/red up/down arrow!
+col1.metric("Total Recorded Revenue", f"${total_sales:,.2f}", f"{sales_growth}% MoM")
+col2.metric("Total Net Profit", f"${total_profit:,.2f}", f"{profit_growth}% MoM")
 
 # Highlight unmatched flags dynamically
 if unmatched_count > 0:
     col3.error(f"Audit Flags (Unmatched): {unmatched_count}")
 else:
     col3.success("All Months Matched Perfectly")
-
 # 4. Interactive Reconciliation Table
 st.header("2. Automated Reconciliation Engine")
 st.write("Comparing expected system totals vs actual recorded totals.")
